@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 
-from atributes import Price, Quantity, Weight
-from products import Smartphone, Laptop, Tshirt, Jacket, Milk, Bread
+from LB1.atributes import Price, Quantity, Weight
+from LB1.products import Smartphone, Laptop, Tshirt, Jacket, Milk, Bread
 
 # Абстрактный класс фабрики.
 # Определяет общий интерфейс создания товаров.

@@ -1,10 +1,11 @@
-from product import Product
+from LB1.product import Product
 
 # Класс смартфона.
 # Наследуется от Product и относится к категории электроники.
 class Smartphone(Product):
     def __init__(self, price, quantity, weight):
         super().__init__(price, quantity, weight, "electronics")
+        self.name = 'Смартфон'
 
     # Возвращает информацию о смартфоне.
     def get_info(self):
@@ -18,6 +19,7 @@ class Smartphone(Product):
 class Laptop(Product):
     def __init__(self, price, quantity, weight):
         super().__init__(price, quantity, weight, "electronics")
+        self.name = 'Ноутбук'
 
     # Возвращает информацию о ноутбуке.
     def get_info(self):
@@ -31,6 +33,7 @@ class Laptop(Product):
 class Tshirt(Product):
     def __init__(self, price, quantity, weight):
         super().__init__(price, quantity, weight, "clothes")
+        self.name = 'Футболка'
 
     # Возвращает информацию о футболке.
     def get_info(self):
@@ -44,6 +47,7 @@ class Tshirt(Product):
 class Jacket(Product):
     def __init__(self, price, quantity, weight):
         super().__init__(price, quantity, weight, "clothes")
+        self.name = 'Куртка'
 
     # Возвращает информацию о куртке.
     def get_info(self):
@@ -57,6 +61,7 @@ class Jacket(Product):
 class Milk(Product):
     def __init__(self, price, quantity, weight):
         super().__init__(price, quantity, weight, "food")
+        self.name = 'Молоко'
 
     # Возвращает информацию о молоке.
     def get_info(self):
@@ -70,6 +75,7 @@ class Milk(Product):
 class Bread(Product):
     def __init__(self, price, quantity, weight):
         super().__init__(price, quantity, weight, "food")
+        self.name = 'Хлеб'
 
     # Возвращает информацию о хлебе.
     def get_info(self):

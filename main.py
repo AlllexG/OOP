@@ -1,98 +1,61 @@
-import copy
+import logging
+from LB2.customer import Customer
+from LB1.products import Smartphone, Laptop, Tshirt, Jacket, Milk, Bread
+from LB1.atributes import Price, Quantity, Weight
+from LB2.order_manager import OrderManager
+from LB2.deliveries import CourierDelivery, PickupDelivery, PostDelivery
+from LB2.delivery_proxy import DeliveryProxy
+from LB2.discounts import PercentDiscount, CashbackDiscount, FreeDeliveryDiscount, GiftDiscount
 
-from warehouse import Warehouse
-from factories import ElectronicsFactory, ClothesFactory, FoodFactory
 
-#Сценарий 1. Создание склада и работа с товарами
-print("===СЦЕНАРИЙ 1===")
+def main():
+    logging.basicConfig(level=logging.INFO, format='%(levelname)s [%(name)s] %(message)s')
+    manager = OrderManager(max_active_orders=3)
+    customer = Customer('Анна', 'Москва')
+    bread = Bread(Price(250), Quantity(10), Weight(0.5))
+    milk = Milk(Price(400), Quantity(5), Weight(0.3))
 
-warehouse1 = Warehouse(5)
+    order = manager.create_order(customer)
+    order.add_item(bread, 2).add_item(milk, 1)
+    print(order)
+    order + PercentDiscount(10)
+    print(order)
+    delivery = DeliveryProxy(CourierDelivery({'Москва', 'Казань'}))
+    delivery << order
+    print(order)
+    print('Срок:', delivery.get_estimated_time())
+    print('Сумма с доставкой:', order.get_total_price())
+    print('Повторный расчёт (cache):', order.get_total_price())
 
-# Електроника
-electronics_factory = ElectronicsFactory()
+    manager.update_status(order, 'paid')
+    manager.update_status(order, 'paid')  # повторный вызов не удваивает оборот
+    print('Оборот:', manager.get_turnover())
+    manager.update_status(order, 'shipped')
+    manager.update_status(order, 'delivered')
 
-iphone_x = electronics_factory.create_product("Smartphone", 500, 10, 0.5)
-lenovo_yoga_7 = electronics_factory.create_product("Laptop", 1200, 5, 2.25)
+    second = manager.create_order(customer)
+    second.add_item(bread, 1)
+    second + CashbackDiscount(5)
+    second + FreeDeliveryDiscount()
+    second + GiftDiscount('Подарочная ложка')
+    second << PickupDelivery() if hasattr(second, '__lshift__') else second.set_delivery(DeliveryProxy(PickupDelivery()))
+    print(second)
+    manager.update_status(second, 'cancelled')
 
-warehouse1.add_product(iphone_x)
-warehouse1.add_product(lenovo_yoga_7)
+    # Почтовая стратегия и отказ Proxy по весу: демонстрация доступности.
+    heavy = Laptop(Price(1000), Quantity(3), Weight(12))
+    third = manager.create_order(customer)
+    third.add_item(heavy, 1)
+    post = DeliveryProxy(PostDelivery())
+    print('Почта доступна для 12 кг:', post.is_available(third))
+    try:
+        third.set_delivery(post)
+    except ValueError as error:
+        print('Ожидаемый отказ:', error)
 
-# Одежда
-clothes_factory = ClothesFactory()
+    print('Клиентов:', manager.get_customer_count())
+    print('Активных заказов:', manager.get_active_order_count())
 
-blue_tshirt = clothes_factory.create_product("Tshirt", 20, 100, 0.25)
 
-warehouse1.add_product(blue_tshirt)
-
-# Еда
-food_factory = FoodFactory()
-
-bread_w_seeds = food_factory.create_product("Bread", 1.5, 150, 0.356)
-chocolate_milk = food_factory.create_product("Milk", 2, 80, 1.5)
-
-warehouse1.add_product(bread_w_seeds)
-warehouse1.add_product(chocolate_milk)
-
-warehouse1.show_products()
-
-#Изменение кол-ва и цены
-bread_w_seeds.change_quantity(-25)
-iphone_x.set_price(550)
-
-print("\nПосле изменения товаров:")
-print(iphone_x)
-print(bread_w_seeds)
-
-#Удаление товара
-warehouse1.remove_product(3)
-print("\nПосле удаления товара:")
-warehouse1.show_products()
-
-#Итерация
-print("\nПеребор товаров с поиском по категории 'элктроники'")
-for product in warehouse1.find_by_category("electronics"):
-    print(product)
-
-#Сценарий 2. Копирование склада
-print("===СЦЕНАРИЙ 2===")
-
-warehouse2 = copy.deepcopy(warehouse1)
-
-print("\nИсходный склад:")
-warehouse1.show_products()
-
-print("\nКопия склада:")
-warehouse2.show_products()
-
-#Изменение товара в копии
-
-iphone_x_copy = warehouse2.find_by_id(1)
-iphone_x_copy.change_quantity(-3)
-
-print("\nПосле изменения копии:")
-
-print("\nИсходный товар:")
-print(warehouse1.find_by_id(1))
-
-print("\nТовар в копии:")
-print(warehouse2.find_by_id(1))
-
-#Сценарий 3. Перемещение между складами
-print("===СЦЕНАРИЙ 3===")
-
-warehouse3 = Warehouse(3)
-
-iphone_x.transfer(warehouse1, warehouse3)
-
-print("\nПервый склад:")
-warehouse1.show_products()
-
-print("\nВторой склад:")
-warehouse3.show_products()
-
-warehouse4 = warehouse3.move()
-print("\nСклад после перемещения:")
-warehouse3.show_products()
-
-print("\nНовый склад:")
-warehouse4.show_products()
+if __name__ == '__main__':
+    main()

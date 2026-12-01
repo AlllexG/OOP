@@ -4,7 +4,7 @@ class Price:
     def __init__(self, value):
         if value < 0:
             raise ValueError("Цена не может быть отрицательной")
-        self.value = int(value)
+        self.value = round(value, 2)
 
     def getValue(self):
         return self.value

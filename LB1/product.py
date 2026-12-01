@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from atributes import Price, Quantity, Weight
+from LB1.atributes import Price, Quantity, Weight
 
 # Абстрактный базовый класс для всех товаров.
 class Product(ABC):
@@ -15,6 +15,7 @@ class Product(ABC):
         self.quantity = quantity
         self.weight = weight
         self.category = category
+        self.name = 'Товар'
 
     # Перемещение товара на другой склад.
     def transfer(self, transfer_from, transfer_to):
