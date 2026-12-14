@@ -4,7 +4,7 @@ from LB3.commands import (
     TransferProductCommand, RemoveProductCommand, ShowProductsCommand,
     CreateOrderCommand, PayOrderCommand, CancelOrderCommand,
     ShipOrderCommand, DeliverOrderCommand, ShowOrdersCommand,
-    StatisticsCommand,
+    StatisticsCommand, SetLoggerCommand, SetFormatCommand,
 )
 
 
@@ -82,6 +82,16 @@ class OrderHandler(Handler):
 
 class InfoHandler(Handler):
     def handle(self, w):
+        if w and w[0] == 'set_logger':
+            if len(w) == 2:
+                return SetLoggerCommand(self.facade, w[1]).execute()
+            if len(w) == 3 and w[1] == 'file':
+                return SetLoggerCommand(self.facade, w[1], w[2]).execute()
+            raise ValueError('Формат: set_logger console | null | file ИМЯ_ФАЙЛА')
+        if w and w[0] == 'set_format':
+            if len(w) != 2:
+                raise ValueError('Формат: set_format text | json | csv')
+            return SetFormatCommand(self.facade, w[1]).execute()
         if w == ['show', 'statistics']:
             return StatisticsCommand(self.facade).execute()
         if w == ['help']:
@@ -91,6 +101,8 @@ class InfoHandler(Handler):
 
 
 HELP = '''КОМАНДЫ:
+set_logger console | null | file ИМЯ_ФАЙЛА
+set_format text | json | csv
 add product Smartphone 1000 5 0.5 1  (тип, цена, количество, вес, склад)
 Типы: Smartphone, Laptop, Tshirt, Jacket, Milk, Bread
 show products

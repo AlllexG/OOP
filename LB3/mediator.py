@@ -10,11 +10,12 @@ from LB2.discounts import PercentDiscount, CashbackDiscount, FreeDeliveryDiscoun
 
 class ShopMediator:
     """Посредник координирует склад, заказы, доставку и акции."""
-    def __init__(self, warehouse, reserve_warehouse=None):
+    def __init__(self, warehouse, reserve_warehouse=None, logger=None):
         self.warehouses = [warehouse]
         if reserve_warehouse is not None:
             self.warehouses.append(reserve_warehouse)
-        self.order_manager = OrderManager(max_active_orders=20)
+        self.logger = logger
+        self.order_manager = OrderManager(max_active_orders=20, logger=logger)
         self.reservations = {}  # ID заказа -> список (товар, количество)
         self.customers = {}
 
@@ -27,22 +28,31 @@ class ShopMediator:
 
     def add_product(self, product, warehouse_index=0):
         self.warehouses[warehouse_index].add_product(product)
+        if self.logger:
+            self.logger.log_event('WAREHOUSE', f'{self.warehouses[warehouse_index]}; добавлен товар: {product}')
         return product
 
     def change_price(self, product_id, value):
         product, _ = self.find_product(product_id)
+        old_price = product.price.value
         product.set_price(Price(value))
+        if self.logger:
+            self.logger.log_event('PRICE', f'{product.name}: {old_price:.2f} -> {product.price.value:.2f}')
 
     def change_stock(self, product_id, delta):
         product, _ = self.find_product(product_id)
         # Остаток уже уменьшен на количество активных заказов.
         product.quantity.change(delta)
+        if self.logger:
+            self.logger.log_event('WAREHOUSE', f'{product.name}: изменение остатка на {delta}')
 
     def remove_product(self, product_id):
         product, warehouse = self.find_product(product_id)
         if self._product_in_active_order(product_id):
             raise ValueError('Нельзя удалить товар из активного заказа')
         warehouse.remove_product(product_id)
+        if self.logger:
+            self.logger.log_event('WAREHOUSE', f'Товар удалён: {product}')
 
     def transfer_product(self, product_id, destination_index):
         product, source = self.find_product(product_id)
@@ -50,6 +60,8 @@ class ShopMediator:
             raise ValueError('Нельзя переместить товар из активного заказа')
         destination = self.warehouses[destination_index]
         source.transfer_product(product_id, destination)
+        if self.logger:
+            self.logger.log_event('WAREHOUSE', f'Товар перемещён: {product}')
 
     def _product_in_active_order(self, product_id):
         for order in self.order_manager.orders.values():
@@ -100,6 +112,8 @@ class ShopMediator:
         for product_id, amount in totals.items():
             products[product_id].quantity.change(-amount)
         self.reservations[order.id] = [(products[k], v) for k, v in totals.items()]
+        if self.logger:
+            self.logger.log_event('ORDER', f'Создан {order}')
         return order
 
     def _make_delivery(self, name):

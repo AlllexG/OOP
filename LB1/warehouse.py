@@ -118,3 +118,7 @@ class Warehouse:
             print(product)
 
 
+
+    # Строковое представление склада.
+    def __str__(self):
+        return f"Склад: {len(self.products)} товаров из {self.capacity}"

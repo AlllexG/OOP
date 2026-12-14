@@ -48,3 +48,11 @@ class ShowOrdersCommand(Command):
 
 class StatisticsCommand(Command):
     def execute(self): return self.facade.show_statistics()
+
+class SetLoggerCommand(Command):
+    def execute(self):
+        return self.facade.set_logger(*self.args)
+
+class SetFormatCommand(Command):
+    def execute(self):
+        return self.facade.set_format(*self.args)

@@ -1,4 +1,3 @@
-import logging
 from LB2.observer import OrderObserver
 from LB2.order import Order, OrderStatus
 
@@ -6,7 +5,7 @@ from LB2.order import Order, OrderStatus
 class OrderManager(OrderObserver):
     ACTIVE = {OrderStatus.PENDING, OrderStatus.PAID, OrderStatus.SHIPPED}
 
-    def __init__(self, max_active_orders=5):
+    def __init__(self, max_active_orders=5, logger=None):
         if max_active_orders < 1:
             raise ValueError('Лимит активных заказов должен быть положительным')
         self.orders = {}
@@ -15,7 +14,7 @@ class OrderManager(OrderObserver):
         self.max_active_orders = max_active_orders
         self._paid_totals = {}
         self._paid_cashbacks = {}
-        self.logger = logging.getLogger('order.manager')
+        self.logger = logger
 
 
     def create_order(self, customer):
@@ -26,7 +25,6 @@ class OrderManager(OrderObserver):
         order.subscribe(self)
         self.orders[order.id] = order
         self.customers[id(customer)] = customer
-        self.logger.info('order created id=%s', order.id)
         return order
 
 
@@ -41,7 +39,8 @@ class OrderManager(OrderObserver):
 
 
     def on_order_event(self, event):
-        self.logger.info('order=%s status %s -> %s', event.order_id, event.old_status, event.new_status)
+        if self.logger:
+            self.logger.log_event('ORDER', f'Заказ #{event.order_id}: {event.old_status} -> {event.new_status}')
         order = self.orders.get(event.order_id)
         if order is None:
             return
