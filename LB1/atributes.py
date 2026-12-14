@@ -12,7 +12,7 @@ class Price:
     def setValue(self, new_value):
         if new_value < 0:
             raise ValueError("Цена не может быть отрицательной")
-        self.value = int(new_value)
+        self.value = round(new_value, 2)
 
     def __str__(self):
         return str(self.value)

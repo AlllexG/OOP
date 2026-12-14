@@ -124,7 +124,7 @@ class ShopMediator:
         }
         if name not in strategies:
             raise ValueError('Неизвестная доставка: courier, pickup или post')
-        return DeliveryProxy(strategies[name])
+        return DeliveryProxy(strategies[name], self.logger)
 
     def _make_discount(self, name):
         if name == 'percent':
