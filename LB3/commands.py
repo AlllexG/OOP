@@ -56,3 +56,16 @@ class SetLoggerCommand(Command):
 class SetFormatCommand(Command):
     def execute(self):
         return self.facade.set_format(*self.args)
+
+class SaveShopCommand(Command):
+    def execute(self):
+        return self.facade.save_shop(*self.args)
+
+
+class LoadShopCommand(Command):
+    def execute(self):
+        return self.facade.load_shop(*self.args)
+
+class ActivateDiscountCommand(Command):
+    def execute(self):
+        return self.facade.activate_discount(*self.args)

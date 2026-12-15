@@ -18,6 +18,19 @@ class ShopMediator:
         self.order_manager = OrderManager(max_active_orders=20, logger=logger)
         self.reservations = {}  # ID заказа -> список (товар, количество)
         self.customers = {}
+        self.active_discounts = {}
+        self.shop_settings = {
+            'region': 'Центр', 'vat_rate': 0.0,
+            'default_delivery_type': 'courier', 'warehouse_load_limit': 100
+        }
+
+
+    def activate_discount(self, name, value=None):
+        allowed = {'percent', 'cashback', 'free', 'gift'}
+        if name not in allowed:
+            raise ValueError('Акция: percent, cashback, free или gift')
+        self.active_discounts[name] = value if value is not None else True
+        return f'Акция {name} активирована'
 
     def find_product(self, product_id):
         for warehouse in self.warehouses:

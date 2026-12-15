@@ -1,9 +1,14 @@
+from LB5.shop_system import ShopSystem
+from LB5.saver import ShopSaver
+from LB5.loader import ShopLoader
+
 class ShopFacade:
     """Фасад: единая точка входа для всех действий пользователя."""
     def __init__(self, mediator, factories, logger=None):
         self.mediator = mediator
         self.factories = factories
         self.logger = logger
+        self.shop_system = ShopSystem(mediator)
 
     def _log_user(self, message):
         if self.logger:
@@ -75,3 +80,25 @@ class ShopFacade:
     def show_statistics(self):
         self._log_user('Просмотр статистики')
         return self.mediator.show_statistics()
+
+    def save_shop(self, filename):
+        ShopSaver.save(self.shop_system, filename)
+        if self.logger:
+            self.logger.log_event('SAVE', f'Состояние сохранено в {filename}')
+        return f'Магазин сохранён в {filename}'
+
+    def load_shop(self, filename):
+        try:
+            memento = ShopLoader.load(filename)
+            self.shop_system.restore(memento)
+
+            if self.logger:
+                self.logger.log_event('LOAD', f'Состояние загружено из {filename}')
+
+            return f'Магазин загружен из {filename}'
+
+        except (OSError, ValueError, TypeError, KeyError, IndexError) as error:
+            raise ValueError(f'Ошибка загрузки файла: {error}') from error
+
+    def activate_discount(self, name, value=None):
+        return self.mediator.activate_discount(name, value)

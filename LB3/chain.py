@@ -5,6 +5,7 @@ from LB3.commands import (
     CreateOrderCommand, PayOrderCommand, CancelOrderCommand,
     ShipOrderCommand, DeliverOrderCommand, ShowOrdersCommand,
     StatisticsCommand, SetLoggerCommand, SetFormatCommand,
+    SaveShopCommand, LoadShopCommand, ActivateDiscountCommand,
 )
 
 
@@ -82,6 +83,16 @@ class OrderHandler(Handler):
 
 class InfoHandler(Handler):
     def handle(self, w):
+        if w[:2] == ['activate', 'discount']:
+            if len(w) not in (3, 4):
+                raise ValueError('Формат: activate discount TYPE [VALUE]')
+            value = float(w[3]) if len(w) == 4 else None
+            return ActivateDiscountCommand(self.facade, w[2], value).execute()
+        if w and w[0] in ('save', 'load'):
+            if len(w) != 2:
+                raise ValueError(f'Формат: {w[0]} ИМЯ_ФАЙЛА')
+            command = SaveShopCommand if w[0] == 'save' else LoadShopCommand
+            return command(self.facade, w[1]).execute()
         if w and w[0] == 'set_logger':
             if len(w) == 2:
                 return SetLoggerCommand(self.facade, w[1]).execute()
@@ -118,6 +129,8 @@ ship ORDER_ID
 deliver ORDER_ID
 show orders
 show statistics
+save filename
+load filename
 help
 quit
 '''
